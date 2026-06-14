@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Relationship Card Generator</title>
+
+    <!-- Master Typography System -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           GLOBAL & UI RESET
+           ========================================================================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+        
+        .app-container { display: flex; height: 100vh; width: 100vw; }
+        
+        /* ==========================================================================
+           CONTROL PANEL (LEFT SIDE)
+           ========================================================================== */
+        .control-panel { width: 400px; background: #121212; padding: 30px; overflow-y: auto; border-right: 1px solid #333; z-index: 10; }
+        .panel-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #D4AF37; margin-bottom: 5px; }
+        .panel-header p { font-size: 12px; color: #888; margin-bottom: 30px; letter-spacing: 1px; }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #aaa; margin-bottom: 8px; }
+        .input-group input[type="text"], .input-group textarea, .input-group select { width: 100%; background: #1a1a1a; border: 1px solid #333; color: #fff; padding: 12px; font-family: 'Montserrat', sans-serif; font-size: 14px; outline: none; transition: 0.3s; }
+        .input-group input[type="text"]:focus, .input-group textarea:focus, .input-group select:focus { border-color: #D4AF37; }
+        .input-group textarea { resize: none; }
+        
+        .file-inputs { display: flex; gap: 15px; }
+        .file-upload { flex: 1; }
+        .file-upload input { width: 100%; font-size: 11px; background: #1a1a1a; padding: 10px; border: 1px solid #333; color: #888; }
+        
+        .btn-primary { width: 100%; background: #D4AF37; color: #000; border: none; padding: 15px; font-size: 14px; font-weight: 600; font-family: 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-primary:hover { background: #fff; }
+
+        /* ==========================================================================
+           PREVIEW PANEL (RIGHT SIDE)
+           ========================================================================== */
+        .preview-panel { flex: 1; display: flex; justify-content: center; align-items: center; background: #050505; overflow: hidden; position: relative; }
+        .preview-wrapper { 
+            width: 1080px; height: 1350px; 
+            transform-origin: center center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+        }
+
+        /* ==========================================================================
+           MASTER CARD BASE SYSTEM
+           ========================================================================== */
+        .premium-card {
+            width: 1080px; height: 1350px; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            background-color: #000; /* Fallback */
+        }
+        
+        .bg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .card-content { position: relative; z-index: 10; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 100px 80px 80px 80px; }
+        
+        .photo-composition { position: relative; width: 100%; height: 600px; display: flex; justify-content: center; align-items: center; margin-bottom: 40px; }
+        .photo-frame { position: absolute; overflow: hidden; display: flex; justify-content: center; align-items: center; background: #111; }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        .typography-section { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .headline-section { margin-top: auto; width: 100%; }
+
+        /* ==========================================================================
+           THEME 01: ROYAL LUXURY (KING DESIGN)
+           ========================================================================== */
+        .theme-royal-luxury .layer-1-base { background: linear-gradient(180deg, #050816 0%, #0C1229 50%, #161A38 100%); }
+        .theme-royal-luxury .layer-2-aurora { background: radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.15) 0%, transparent 60%); }
+        .theme-royal-luxury .layer-3-texture { background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.05"/%3E%3C/svg%3E'); }
+        
+        .theme-royal-luxury .photo-frame { width: 420px; height: 550px; border-radius: 40px; border: 2px solid rgba(212, 175, 55, 0.6); box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
+        .theme-royal-luxury .frame-1 { top: 10px; left: 160px; z-index: 2; }
+        .theme-royal-luxury .frame-2 { top: 60px; right: 160px; z-index: 1; }
+        
+        .theme-royal-luxury .main-name { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 600; color: #FFFFFF; letter-spacing: 4px; margin-bottom: 10px; text-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .theme-royal-luxury .subtitle { font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 500; color: #D4AF37; letter-spacing: 3px; margin-bottom: 50px; }
+        .theme-royal-luxury .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 300; color: #E0E0E0; line-height: 1.6; max-width: 800px; margin-bottom: 20px; }
+        .theme-royal-luxury .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #BDBDBD; letter-spacing: 2px; }
+        .theme-royal-luxury .headline { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: #D4AF37; letter-spacing: 3px; }
+
+        /* ==========================================================================
+           THEME 02: ROSE GLASS
+           ========================================================================== */
+        .theme-rose-glass .layer-1-base { background: linear-gradient(180deg, #140A16 0%, #261122 50%, #35182E 100%); }
+        .theme-rose-glass .layer-2-aurora { background: radial-gradient(circle at 10% 10%, rgba(242, 200, 184, 0.1) 0%, transparent 50%), radial-gradient(circle at 90% 90%, rgba(217, 163, 143, 0.15) 0%, transparent 50%); }
+        .theme-rose-glass .layer-4-glass { backdrop-filter: blur(5px); background: rgba(255,255,255,0.02); }
+        
+        .theme-rose-glass .photo-frame { width: 400px; height: 520px; border-radius: 32px; border: 1px solid rgba(217, 163, 143, 0.8); box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(217, 163, 143, 0.1); }
+        .theme-rose-glass .frame-1 { top: 30px; left: 140px; transform: rotate(-4deg); z-index: 1; }
+        .theme-rose-glass .frame-2 { top: 60px; right: 140px; transform: rotate(3deg); z-index: 2; }
+        
+        .theme-rose-glass .main-name { font-family: 'Playfair Display', serif; font-size: 70px; font-weight: 600; color: #FFFFFF; letter-spacing: 2px; margin-bottom: 10px; }
+        .theme-rose-glass .subtitle { font-family: 'Montserrat', sans-serif; font-size: 24px; color: #D9A38F; letter-spacing: 2px; margin-bottom: 50px; }
+        .theme-rose-glass .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 300; color: #F2C8B8; line-height: 1.6; max-width: 800px; margin-bottom: 20px; font-style: italic; }
+        .theme-rose-glass .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #D8D8D8; letter-spacing: 2px; }
+        .theme-rose-glass .headline { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: #D9A38F; letter-spacing: 2px; }
+
+        /* ==========================================================================
+           THEME 03: MIDNIGHT SOUL
+           ========================================================================== */
+        .theme-midnight-soul .layer-1-base { background: linear-gradient(180deg, #040816 0%, #0B1430 50%, #111F45 100%); }
+        .theme-midnight-soul .layer-2-aurora { background: radial-gradient(circle at 20% 0%, rgba(200, 210, 230, 0.1) 0%, transparent 60%); }
+        .theme-midnight-soul .layer-3-texture { background: rgba(255,255,255,0.01); backdrop-filter: blur(2px); }
+        
+        .theme-midnight-soul .photo-composition { justify-content: space-between; padding: 0 60px; }
+        .theme-midnight-soul .photo-frame { width: 380px; height: 500px; border-radius: 28px; border: 1px solid rgba(200, 210, 230, 0.4); box-shadow: 0 30px 60px rgba(4,8,22,0.8); position: relative; top: 0; left: 0; right: 0; }
+        
+        .theme-midnight-soul .main-name { font-family: 'Cinzel', serif; font-size: 72px; font-weight: 600; color: #FFFFFF; letter-spacing: 5px; margin-bottom: 10px; }
+        .theme-midnight-soul .subtitle { font-family: 'Montserrat', sans-serif; font-size: 24px; color: #C8D2E6; letter-spacing: 4px; margin-bottom: 50px; }
+        .theme-midnight-soul .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 300; color: #EEF3FF; line-height: 1.6; max-width: 800px; margin-bottom: 20px; }
+        .theme-midnight-soul .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #A8B2C7; letter-spacing: 2px; }
+        .theme-midnight-soul .headline { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: #FFFFFF; letter-spacing: 4px; }
+
+        /* ==========================================================================
+           THEME 04: CINEMATIC POSTER
+           ========================================================================== */
+        .theme-cinematic-poster .layer-1-base { background: linear-gradient(180deg, #030303 0%, #10131D 60%, #1B2236 100%); }
+        .theme-cinematic-poster .layer-2-aurora { background: radial-gradient(ellipse at 50% -20%, rgba(255,255,255,0.1) 0%, transparent 70%); }
+        
+        .theme-cinematic-poster .photo-frame { border: none; box-shadow: none; border-radius: 0; -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 100%); }
+        .theme-cinematic-poster .frame-1 { width: 1080px; height: 750px; top: -100px; left: -80px; z-index: 1; opacity: 0.8; }
+        .theme-cinematic-poster .frame-2 { width: 550px; height: 600px; top: 80px; right: 0px; z-index: 2; -webkit-mask-image: radial-gradient(circle, black 40%, transparent 70%); }
+        
+        .theme-cinematic-poster .main-name { font-family: 'Cinzel', serif; font-size: 80px; font-weight: 700; color: #FFFFFF; letter-spacing: 6px; margin-bottom: 5px; text-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 10; margin-top: 50px; }
+        .theme-cinematic-poster .subtitle { font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 500; color: #D9D9D9; letter-spacing: 5px; margin-bottom: 40px; z-index: 10; text-shadow: 0 4px 10px rgba(0,0,0,0.8); }
+        .theme-cinematic-poster .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 400; color: #E2E2E2; line-height: 1.7; max-width: 850px; margin-bottom: 20px; z-index: 10; }
+        .theme-cinematic-poster .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #BDBDBD; letter-spacing: 2px; }
+        .theme-cinematic-poster .headline { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: #FFFFFF; letter-spacing: 4px; }
+
+        /* ==========================================================================
+           THEME 05: MEMORY FRAME
+           ========================================================================== */
+        .theme-memory-frame .layer-1-base { background: linear-gradient(180deg, #F5E8D5 0%, #E8D6BD 50%, #D6BFA3 100%); }
+        .theme-memory-frame .layer-2-aurora { background: radial-gradient(circle at 0% 50%, rgba(255, 248, 240, 0.4) 0%, transparent 60%); }
+        
+        .theme-memory-frame .photo-frame { width: 420px; height: 500px; background: #FFF8F0; padding: 20px 20px 70px 20px; border-radius: 4px; box-shadow: 0 25px 50px rgba(58, 42, 26, 0.3); border: none; }
+        .theme-memory-frame .frame-1 { top: 40px; left: 120px; transform: rotate(-5deg); z-index: 1; }
+        .theme-memory-frame .frame-2 { top: 70px; right: 120px; transform: rotate(4deg); z-index: 2; }
+        
+        .theme-memory-frame .main-name { font-family: 'Playfair Display', serif; font-size: 68px; font-weight: 700; color: #3A2A1A; letter-spacing: 2px; margin-bottom: 10px; }
+        .theme-memory-frame .subtitle { font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 600; color: #6A4E35; letter-spacing: 3px; margin-bottom: 50px; }
+        .theme-memory-frame .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 500; color: #4D3825; line-height: 1.6; max-width: 800px; margin-bottom: 20px; }
+        .theme-memory-frame .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 600; color: #7A6248; letter-spacing: 2px; }
+        .theme-memory-frame .headline { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: #4D3825; letter-spacing: 3px; }
+
+        /* ==========================================================================
+           THEME 06: AURORA DREAM
+           ========================================================================== */
+        .theme-aurora-dream .layer-1-base { background: linear-gradient(180deg, #0A102A 0%, #2A1755 50%, #101C3A 100%); }
+        .theme-aurora-dream .layer-2-aurora { background: radial-gradient(circle at 20% 30%, rgba(139, 223, 255, 0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(200, 100, 255, 0.1) 0%, transparent 50%); }
+        
+        .theme-aurora-dream .photo-frame { width: 380px; height: 500px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 20px 60px rgba(139, 223, 255, 0.2); backdrop-filter: blur(4px); }
+        .theme-aurora-dream .frame-1 { top: 0px; left: 100px; z-index: 1; }
+        .theme-aurora-dream .frame-2 { top: 120px; right: 100px; z-index: 2; }
+        
+        .theme-aurora-dream .main-name { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 600; color: #FFFFFF; letter-spacing: 4px; margin-bottom: 10px; text-shadow: 0 0 20px rgba(139, 223, 255, 0.4); }
+        .theme-aurora-dream .subtitle { font-family: 'Montserrat', sans-serif; font-size: 24px; color: #DDE5FF; letter-spacing: 3px; margin-bottom: 50px; }
+        .theme-aurora-dream .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 300; color: #FFFFFF; line-height: 1.6; max-width: 800px; margin-bottom: 20px; }
+        .theme-aurora-dream .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #D3DBF2; letter-spacing: 2px; }
+        .theme-aurora-dream .headline { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: #E8EEFF; letter-spacing: 4px; }
+
+        /* ==========================================================================
+           THEME 07: SIGNATURE COLLECTION
+           ========================================================================== */
+        .theme-signature .layer-1-base { background: linear-gradient(180deg, #040404 0%, #0D0D0D 50%, #171717 100%); }
+        .theme-signature .layer-2-aurora { background: radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.05) 0%, transparent 60%); }
+        
+        .theme-signature .photo-frame { width: 440px; height: 560px; border-radius: 0; border: 1.5px solid rgba(212, 175, 55, 0.5); box-shadow: 0 40px 80px rgba(0,0,0,0.8); }
+        .theme-signature .frame-1 { top: 20px; left: 140px; z-index: 2; }
+        .theme-signature .frame-2 { top: 50px; right: 140px; z-index: 1; }
+        
+        .theme-signature .main-name { font-family: 'Cormorant Garamond', serif; font-size: 78px; font-weight: 600; color: #FFFFFF; letter-spacing: 6px; margin-bottom: 10px; }
+        .theme-signature .subtitle { font-family: 'Montserrat', sans-serif; font-size: 22px; color: #D4AF37; letter-spacing: 4px; margin-bottom: 50px; }
+        .theme-signature .caption { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 300; color: #E0E0E0; line-height: 1.6; max-width: 800px; margin-bottom: 20px; }
+        .theme-signature .signature { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #BDBDBD; letter-spacing: 2px; }
+        .theme-signature .headline { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: #D4AF37; letter-spacing: 5px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- LEFT SIDE: PREMIUM CONTROL PANEL -->
+        <div class="control-panel">
+            <div class="panel-header">
+                <h1>Premium Creator</h1>
+                <p>Design your luxury relationship artwork</p>
+            </div>
+
+            <!-- Theme Selector -->
+            <div class="input-group">
+                <label>Select Master Theme</label>
+                <select id="theme-selector">
+                    <option value="theme-royal-luxury">01. Royal Luxury</option>
+                    <option value="theme-rose-glass">02. Rose Glass</option>
+                    <option value="theme-midnight-soul">03. Midnight Soul</option>
+                    <option value="theme-cinematic-poster">04. Cinematic Poster</option>
+                    <option value="theme-memory-frame">05. Memory Frame</option>
+                    <option value="theme-aurora-dream">06. Aurora Dream</option>
+                    <option value="theme-signature">07. Signature Collection</option>
+                </select>
+            </div>
+
+            <!-- Photo Upload Area -->
+            <div class="input-group file-inputs">
+                <div class="file-upload">
+                    <label>Photo 01</label>
+                    <input type="file" id="photo1-input" accept="image/png, image/jpeg, image/jpg, image/webp">
+                </div>
+                <div class="file-upload">
+                    <label>Photo 02</label>
+                    <input type="file" id="photo2-input" accept="image/png, image/jpeg, image/jpg, image/webp">
+                </div>
+            </div>
+
+            <!-- Text Inputs -->
+            <div class="input-group">
+                <label>Main Name</label>
+                <input type="text" id="name-input" placeholder="e.g. SAIMA" value="SAIMA">
+            </div>
+
+            <div class="input-group">
+                <label>Subtitle</label>
+                <input type="text" id="subtitle-input" placeholder="e.g. MY FAVORITE PERSON" value="MY FAVORITE PERSON">
+            </div>
+
+            <div class="input-group">
+                <label>Caption (Max 3 lines)</label>
+                <textarea id="caption-input" rows="3" placeholder="e.g. Some people become a beautiful part of life without even trying.">"Some people become a beautiful part of life without even trying."</textarea>
+            </div>
+
+            <div class="input-group">
+                <label>Headline (Max 3 words)</label>
+                <input type="text" id="headline-input" placeholder="e.g. FOREVER US" value="FOREVER US">
+            </div>
+
+            <div class="input-group">
+                <label>Signature</label>
+                <input type="text" id="signature-input" placeholder="e.g. — SAKIF" value="— SAKIF">
+            </div>
+
+            <!-- Export Button -->
+            <div class="action-buttons">
+                <button id="download-btn" class="btn-primary">Download Premium Artwork</button>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: LIVE PREVIEW AREA -->
+        <div class="preview-panel">
+            <div class="preview-wrapper" id="capture-area">
+                
+                <!-- THE MASTER CARD ENGINE -->
+                <div class="premium-card theme-royal-luxury" id="premium-card">
+                    
+                    <!-- 4-Layer Background System -->
+                    <div class="bg-layer layer-1-base"></div>
+                    <div class="bg-layer layer-2-aurora"></div>
+                    <div class="bg-layer layer-3-texture"></div>
+                    <div class="bg-layer layer-4-glass"></div>
+
+                    <!-- Card Content Hierarchy -->
+                    <div class="card-content">
+                        
+                        <!-- Photo Composition Area -->
+                        <div class="photo-composition">
+                            <div class="photo-frame frame-1">
+                                <!-- Default Placeholder Image -->
+                                <img id="preview-photo1" src="https://via.placeholder.com/600x800/222222/555555?text=Photo+01" alt="">
+                            </div>
+                            <div class="photo-frame frame-2">
+                                <!-- Default Placeholder Image -->
+                                <img id="preview-photo2" src="https://via.placeholder.com/600x800/111111/444444?text=Photo+02" alt="">
+                            </div>
+                        </div>
+
+                        <!-- Typography Area -->
+                        <div class="typography-section">
+                            <h1 class="main-name" id="preview-name">SAIMA</h1>
+                            <h3 class="subtitle" id="preview-subtitle">MY FAVORITE PERSON</h3>
+                            
+                            <div class="caption-wrapper">
+                                <p class="caption" id="preview-caption">"Some people become a beautiful part of life without even trying."</p>
+                                <p class="signature" id="preview-signature">— SAKIF</p>
+                            </div>
+                        </div>
+
+                        <!-- Power Headline Area -->
+                        <div class="headline-section">
+                            <h2 class="headline" id="preview-headline">FOREVER US</h2>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- html2canvas Library for High-Quality Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- CORE JAVASCRIPT ENGINE -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // DOM Elements Setup
+            const themeSelector = document.getElementById('theme-selector');
+            const premiumCard = document.getElementById('premium-card');
+            
+            const nameInput = document.getElementById('name-input');
+            const subtitleInput = document.getElementById('subtitle-input');
+            const captionInput = document.getElementById('caption-input');
+            const headlineInput = document.getElementById('headline-input');
+            const signatureInput = document.getElementById('signature-input');
+            
+            const previewName = document.getElementById('preview-name');
+            const previewSubtitle = document.getElementById('preview-subtitle');
+            const previewCaption = document.getElementById('preview-caption');
+            const previewHeadline = document.getElementById('preview-headline');
+            const previewSignature = document.getElementById('preview-signature');
+            
+            const photo1Input = document.getElementById('photo1-input');
+            const photo2Input = document.getElementById('photo2-input');
+            const previewPhoto1 = document.getElementById('preview-photo1');
+            const previewPhoto2 = document.getElementById('preview-photo2');
+            
+            const downloadBtn = document.getElementById('download-btn');
+            const captureArea = document.getElementById('capture-area');
+
+            // Responsive Scaling Engine (Fits the 1080x1350 card smoothly into the right panel)
+            function scalePreview() {
+                const wrapper = document.querySelector('.preview-panel');
+                const scaleValue = Math.min(
+                    (wrapper.clientWidth - 100) / 1080,
+                    (wrapper.clientHeight - 60) / 1350
+                );
+                captureArea.style.transform = `scale(${scaleValue})`;
+            }
+            window.addEventListener('resize', scalePreview);
+            scalePreview();
+
+            // Theme Switching Logic
+            themeSelector.addEventListener('change', (e) => {
+                premiumCard.className = 'premium-card ' + e.target.value;
+            });
+
+            // Live Text Update Logic
+            nameInput.addEventListener('input', (e) => previewName.textContent = e.target.value || 'SAIMA');
+            subtitleInput.addEventListener('input', (e) => previewSubtitle.textContent = e.target.value || 'MY FAVORITE PERSON');
+            captionInput.addEventListener('input', (e) => previewCaption.textContent = e.target.value || '"Some people become a beautiful part of life without even trying."');
+            headlineInput.addEventListener('input', (e) => previewHeadline.textContent = e.target.value || 'FOREVER US');
+            signatureInput.addEventListener('input', (e) => previewSignature.textContent = e.target.value || '— SAKIF');
+
+            // Photo Upload Processing Engine
+            function handleImageUpload(inputElement, previewElement) {
+                inputElement.addEventListener('change', function() {
+                    const file = this.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewElement.src = e.target.result;
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            handleImageUpload(photo1Input, previewPhoto1);
+            handleImageUpload(photo2Input, previewPhoto2);
+
+            // High-Quality Export Engine (4K Ready)
+            downloadBtn.addEventListener('click', () => {
+                const originalTransform = captureArea.style.transform;
+                // Temporarily remove scaling to capture full resolution
+                captureArea.style.transform = 'scale(1)'; 
+                
+                downloadBtn.textContent = 'GENERATING ARTWORK...';
+                downloadBtn.style.opacity = '0.7';
+
+                html2canvas(captureArea, {
+                    scale: 4, // 4K Ultra Quality Multiplier
+                    useCORS: true,
+                    backgroundColor: null,
+                    logging: false
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'Premium_Relationship_Artwork.png';
+                    link.href = canvas.toDataURL('image/png', 1.0);
+                    link.click();
+                    
+                    // Restore scaling and button state
+                    captureArea.style.transform = originalTransform;
+                    downloadBtn.textContent = 'DOWNLOAD PREMIUM ARTWORK';
+                    downloadBtn.style.opacity = '1';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
